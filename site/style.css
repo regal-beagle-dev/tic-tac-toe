@@ -61,11 +61,20 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 .status { margin: 0; min-height: 1.4em; font-size: 1.375rem; }
 
-.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+/* The board is a square cut into nine. Its cells take their size from it, never from the
+   mark drawn in them: left to size itself, a cell grows with its mark in Safari. */
+.board {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  aspect-ratio: 1;
+  gap: .6rem;
+}
 
 .cell {
-  aspect-ratio: 1;
-  padding: 18%;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
   border-radius: 1.1rem;
   background: var(--tile);
   transition: background .15s, opacity .3s;
@@ -74,7 +83,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .cell:not([aria-disabled="true"]):hover { background: var(--tile-hover); }
 .cell[aria-disabled="true"] { cursor: default; }
 
-.cell svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cell svg { position: absolute; inset: 18%; width: 64%; height: 64%; overflow: visible; }
 
 .cell path {
   fill: none;
