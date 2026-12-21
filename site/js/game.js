@@ -1,4 +1,5 @@
 import { Board } from './board.js';
+import { outcome } from './progress.js';
 import { Robot } from './robot.js';
 
 const SHAPES = {
@@ -22,9 +23,14 @@ export class Game {
   #board;
   #turn;
   #timer;
+  // Whether the arcade has been told that this board is being played.
+  #begun = false;
 
-  constructor(root) {
+  // `tell` hears what the arcade is told: a board `began` with its first move, the game
+  // `moved` on to a new state worth saving, and a board `ended` with an outcome.
+  constructor(root, tell = {}) {
     this.root = root;
+    this.tell = tell;
     this.grid = root.querySelector('.board');
     this.status = root.querySelector('.status');
     this.again = root.querySelector('.again');
@@ -39,13 +45,8 @@ export class Game {
   }
 
   choose(mode) {
-    this.#mode = mode;
+    this.#name(mode);
     this.#score = { X: 0, O: 0, tie: 0 };
-    this.modes.forEach((button) =>
-      button.setAttribute('aria-pressed', button.dataset.mode === mode));
-    for (const mark of ['X', 'O']) {
-      this.root.querySelector(`[data-name="${mark}"]`).textContent = NAMES[mode][mark];
-    }
     this.deal();
   }
 
@@ -53,7 +54,51 @@ export class Game {
     clearTimeout(this.#timer);
     this.#board = new Board();
     this.#turn = 'X';
+    this.#begun = false;
     this.#draw();
+    this.tell.moved?.(this.state);
+  }
+
+  // Everything needed to carry on later, on this computer or another.
+  get state() {
+    return {
+      mode: this.#mode,
+      turn: this.#turn,
+      cells: [...this.#board.cells],
+      score: { ...this.#score },
+    };
+  }
+
+  // Picks a saved game up where it was left.
+  resume({ mode, turn, cells, score }) {
+    clearTimeout(this.#timer);
+    this.#name(mode);
+    this.#score = { ...score };
+    this.#board = new Board([...cells]);
+    this.#turn = turn;
+    // What is left of a board picked up again is played here, so it begins here.
+    this.#begun = false;
+    this.#draw();
+    this.#letRobotMove();
+  }
+
+  // Stops the robot from moving on a board nobody is at any more.
+  pause() {
+    clearTimeout(this.#timer);
+  }
+
+  #name(mode) {
+    this.#mode = mode;
+    this.modes.forEach((button) =>
+      button.setAttribute('aria-pressed', button.dataset.mode === mode));
+    for (const mark of ['X', 'O']) {
+      this.root.querySelector(`[data-name="${mark}"]`).textContent = NAMES[mode][mark];
+    }
+  }
+
+  #letRobotMove() {
+    if (this.#board.isOver || !this.#robotIsNext) return;
+    this.#timer = setTimeout(() => this.#play(this.#robot.choose(this.#board)), ROBOT_PAUSE);
   }
 
   get #robotIsNext() {
@@ -62,22 +107,28 @@ export class Game {
 
   #play(index) {
     if (this.#board.isOver || this.#board.cells[index]) return;
+    if (!this.#begun) {
+      this.#begun = true;
+      this.tell.began?.();
+    }
     this.#board = this.#board.with(index, this.#turn);
 
     if (this.#board.isOver) {
       this.#score[this.#board.winningLine ? this.#turn : 'tie'] += 1;
+      this.tell.ended?.(outcome(this.#mode, this.#board, this.#turn), 9 - this.#board.open.length);
     } else {
       this.#turn = this.#turn === 'X' ? 'O' : 'X';
-      if (this.#robotIsNext) {
-        this.#timer = setTimeout(() => this.#play(this.#robot.choose(this.#board)), ROBOT_PAUSE);
-      }
+      this.#letRobotMove();
     }
     this.#draw();
+    this.tell.moved?.(this.state);
   }
 
   #steer(event) {
     const step = STEPS[event.key.toLowerCase()];
     if (!step || event.metaKey || event.ctrlKey || event.altKey) return;
+    // Not while a menu is showing in place of the board.
+    if (this.grid.offsetParent === null) return;
     event.preventDefault();
     const from = this.cells.indexOf(document.activeElement);
     if (from < 0) return this.cells[4].focus();

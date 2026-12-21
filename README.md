@@ -1,5 +1,25 @@
 # Tic-Tac-Toe
-Intentionally simple one-shot to seed initial arcade mini-project.
+
+The arcade's first game: beat the robot, or play a friend on the same computer.
+
+## In the arcade
+
+At `/play/tic-tac-toe/` it loads the arcade's script, `jamma`, from `/jamma.js`, and uses it
+the way [the arcade's contract](https://github.com/regal-beagle-dev/arcade/blob/main/docs/api.md)
+tells every game to:
+
+- It opens on **"Who is playing?"**, and picking a name starts a session. Then it offers
+  **Start new**, and **Continue** when that player has a save.
+- **One board is one run.** It starts with the first move and ends when the board does.
+  Against the robot it ends `won`, `lost` or `tied`. With a friend it ends `completed`:
+  only one of the two picked themselves, so it counts as played, not as a win or a loss.
+- **It saves after every move:** the board, whose turn it is, who it is against and the
+  score so far. So a game can be carried on later, on that computer or another.
+- **Stop** ends the session and goes back to "Who is playing?". So does half an hour with
+  no key press, click or tap.
+
+Anywhere else there is no `/jamma.js`. The game then skips the menu and plays as before,
+with nobody playing and nothing recorded.
 
 ## Run it
 
@@ -10,8 +30,9 @@ npm test
 
 ## Release it
 
-Push a tag, and GitHub Actions publishes `ghcr.io/regal-beagle-dev/tic-tac-toe:<tag>`.
+Set the version in `site/js/version.js`, merge, then push the same tag. GitHub Actions
+checks the two match and publishes `ghcr.io/regal-beagle-dev/tic-tac-toe:<tag>`.
 
 ```sh
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.1.0 && git push origin v1.1.0
 ```
