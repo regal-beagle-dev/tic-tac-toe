@@ -48,6 +48,7 @@ async function whoIsPlaying() {
 // Then "start new", and "continue" when they have a save.
 async function startOrContinue(player) {
   if (player) await jamma.pick(player.id);
+  game.seat(player?.nickname);
   const saved = readSave(await jamma.load());
 
   find('.who').textContent = player ? `Playing as ${player.nickname}` : '';

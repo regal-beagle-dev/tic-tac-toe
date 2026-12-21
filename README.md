@@ -9,7 +9,8 @@ the way [the arcade's contract](https://github.com/regal-beagle-dev/arcade/blob/
 tells every game to:
 
 - It opens on **"Who is playing?"**, and picking a name starts a session. Then it offers
-  **Start new**, and **Continue** when that player has a save.
+  **Start new**, and **Continue** when that player has a save. Their name is on the score
+  while they play, so the next kid to sit down can see whose game it is.
 - **One board is one run.** It starts with the first move and ends when the board does.
   Against the robot it ends `won`, `lost` or `tied`. With a friend it ends `completed`:
   only one of the two picked themselves, so it counts as played, not as a win or a loss.

@@ -131,7 +131,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .cell.win { animation: hop .45s ease-out; }
 
 .score { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
-.score dt { color: var(--soft); font-size: 1rem; }
+.score dt { color: var(--soft); font-size: 1rem; overflow-wrap: anywhere; }
 .score dd { margin: 0; font-size: 1.75rem; line-height: 1.2; }
 .score .x dd { color: var(--x); }
 .score .o dd { color: var(--o); }

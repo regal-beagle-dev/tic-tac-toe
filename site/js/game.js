@@ -25,6 +25,8 @@ export class Game {
   #timer;
   // Whether the arcade has been told that this board is being played.
   #begun = false;
+  // The nickname of whoever picked themselves, who plays X. Nobody, outside the arcade.
+  #who;
 
   // `tell` hears what the arcade is told: a board `began` with its first move, the game
   // `moved` on to a new state worth saving, and a board `ended` with an outcome.
@@ -87,12 +89,19 @@ export class Game {
     clearTimeout(this.#timer);
   }
 
+  // Says whose game this is, so the score shows their name where a kid sitting down can
+  // see it. On a shared computer that is how they know to press Stop first.
+  seat(nickname) {
+    this.#who = nickname;
+  }
+
   #name(mode) {
     this.#mode = mode;
     this.modes.forEach((button) =>
       button.setAttribute('aria-pressed', button.dataset.mode === mode));
+    const names = { ...NAMES[mode], ...(this.#who ? { X: this.#who } : {}) };
     for (const mark of ['X', 'O']) {
-      this.root.querySelector(`[data-name="${mark}"]`).textContent = NAMES[mode][mark];
+      this.root.querySelector(`[data-name="${mark}"]`).textContent = names[mark];
     }
   }
 
