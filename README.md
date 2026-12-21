@@ -22,6 +22,9 @@ tells every game to:
 Anywhere else there is no `/jamma.js`. The game then skips the menu and plays as before,
 with nobody playing and nothing recorded.
 
+The image serves every file with `Cache-Control: no-cache`, so a browser checks before it
+reuses one and a new release reaches everyone the next time they open the game.
+
 ## Run it
 
 ```sh
