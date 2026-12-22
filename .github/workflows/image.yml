@@ -25,6 +25,9 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
+      # The game tells the arcade which version each game was played on.
+      - name: Check the game says it is the version being released
+        run: grep --fixed-strings "VERSION = '${{ github.ref_name }}'" site/js/version.js
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io

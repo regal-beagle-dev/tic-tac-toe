@@ -1,3 +1,79 @@
 import { Game } from './game.js';
+import { readSave } from './progress.js';
+import { VERSION } from './version.js';
 
-new Game(document.querySelector('main')).choose('robot');
+// The arcade's script. Outside the arcade it isn't there, and the game plays on without it:
+// no menu, nobody playing, nothing recorded.
+const { jamma } = await import('/jamma.js').catch(() => ({}));
+
+const main = document.querySelector('main');
+const find = (selector) => main.querySelector(selector);
+const show = (screen) => {
+  main.dataset.screen = screen;
+};
+
+// One board is one run: it starts with the first move, and ends when the board does.
+let run;
+const game = new Game(main, {
+  began: () => {
+    run = jamma?.start({ version: VERSION });
+  },
+  moved: (state) => jamma?.save(state),
+  ended: (outcome, moves) => {
+    run?.finish({ outcome, stats: { moves } });
+    run = undefined;
+  },
+});
+
+// The main menu: who is playing?
+async function whoIsPlaying() {
+  game.pause();
+  run = undefined;
+  show('menu');
+
+  const players = await jamma.players();
+  find('.players').replaceChildren(
+    ...players.map((player) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = player.nickname;
+      button.addEventListener('click', () => startOrContinue(player));
+      return button;
+    }),
+  );
+  // An arcade with no players yet can still be played. The lobby asks whose game it was.
+  find('.nobody').hidden = players.length > 0;
+}
+
+// Then "start new", and "continue" when they have a save.
+async function startOrContinue(player) {
+  if (player) await jamma.pick(player.id);
+  game.seat(player?.nickname);
+  const saved = readSave(await jamma.load());
+
+  find('.who').textContent = player ? `Playing as ${player.nickname}` : '';
+  find('.continue').hidden = !saved;
+  find('.continue').onclick = () => {
+    game.resume(saved);
+    show('game');
+  };
+  show('start');
+}
+
+if (jamma) {
+  find('.new').addEventListener('click', () => {
+    game.choose('robot');
+    show('game');
+  });
+  find('.just-play').addEventListener('click', () => startOrContinue(null));
+  find('.stop').hidden = false;
+  find('.stop').addEventListener('click', () => {
+    jamma.stop();
+    whoIsPlaying();
+  });
+  jamma.onIdle(whoIsPlaying);
+  whoIsPlaying();
+} else {
+  game.choose('robot');
+  show('game');
+}

@@ -12,7 +12,23 @@
 <body>
   <main>
     <h1>Tic-Tac-Toe</h1>
-    <div class="modes" role="group" aria-label="Who is playing">
+
+    <section class="menu">
+      <h2>Who is playing?</h2>
+      <div class="players"></div>
+      <div class="nobody" hidden>
+        <p>No players yet. A grown-up can add them.</p>
+        <button type="button" class="just-play">Just play</button>
+      </div>
+    </section>
+
+    <section class="start">
+      <p class="who"></p>
+      <button type="button" class="continue" hidden>Continue</button>
+      <button type="button" class="new">Start new</button>
+    </section>
+
+    <div class="modes" role="group" aria-label="Against">
       <button type="button" data-mode="robot">Play the robot</button>
       <button type="button" data-mode="friend">Two players</button>
     </div>
@@ -24,6 +40,7 @@
       <div class="o"><dt data-name="O">Robot</dt><dd data-score="O">0</dd></div>
     </dl>
     <button type="button" class="again">Play again</button>
+    <button type="button" class="stop" hidden>Stop</button>
   </main>
 </body>
 </html>
