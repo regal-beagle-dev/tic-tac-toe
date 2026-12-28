@@ -1,4 +1,31 @@
+/* Light or dark with the rest of the arcade, the way its contract says: light by default,
+   dark by the device's setting unless the shelf's switch says light, and dark when it says
+   dark. */
 :root {
+  --bg: #eef1f8;
+  --tile: #ffffff;
+  --tile-hover: #dfe5f4;
+  --ink: #1d2136;
+  --soft: #58628a;
+  --x: #c2410c;
+  --o: #08755f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    --bg: #10131f;
+    --tile: #1a2035;
+    --tile-hover: #232b47;
+    --ink: #f2f4fb;
+    --soft: #9aa3c0;
+    --x: #ff7a59;
+    --o: #4fd1b5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-look="dark"] {
   --bg: #10131f;
   --tile: #1a2035;
   --tile-hover: #232b47;
@@ -6,6 +33,7 @@
   --soft: #9aa3c0;
   --x: #ff7a59;
   --o: #4fd1b5;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -32,16 +60,21 @@ h1 { margin: 0; font-size: 2.25rem; line-height: 1.1; }
 h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 p { margin: 0; }
 
-/* One screen at a time: who is playing, then start or continue, then the board.
-   Outside the arcade there is no menu and no Stop: only the board. */
-main[data-screen="menu"] > :not(h1, .menu),
-main[data-screen="start"] > :not(h1, .start),
+/* One screen at a time: who is playing, then start or continue, then the board. Settings
+   and the way back to the arcade are under every one of them. Outside the arcade there is
+   no menu and no Stop. */
+main[data-screen="menu"] > :not(h1, .menu, .foot),
+main[data-screen="start"] > :not(h1, .start, .foot),
 main[data-screen="game"] > :is(.menu, .start),
 main:not([data-screen]) > :not(h1) { display: none; }
+main[data-screen="menu"] .stop { display: none; }
 
-.menu, .start, .players, .nobody { display: grid; gap: .75rem; }
-.nobody[hidden] { display: none; }
-.nobody p { color: var(--soft); }
+.menu, .start, .players { display: grid; gap: .75rem; }
+.players { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.players button { display: grid; justify-items: center; gap: .25rem; }
+/* The arcade draws each player. The game only says how big. */
+.players .jamma-avatar { width: 4.5rem; height: auto; }
+.nobody { color: var(--soft); }
 .who { color: var(--soft); min-height: 1.4em; }
 
 .menu button, .start button {
@@ -90,12 +123,15 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 /* The board is a square cut into nine. Its cells take their size from it, never from the
    mark drawn in them: left to size itself, a cell grows with its mark in Safari.
    It is as wide as the screen allows, and no taller than leaves room for every other row,
-   so nothing has to be scrolled to. */
+   so nothing has to be scrolled to. `--rest` is the height of those rows, and
+   `--second-row` is one more where the row under the board has broken in two. */
 .board {
+  --rest: 25.7rem;
+  --second-row: 0rem;
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
   aspect-ratio: 1;
-  width: min(100%, max(10.5rem, 100dvh - 25.5rem));
+  width: min(100%, max(10.5rem, 100dvh - var(--rest) - var(--second-row)));
   justify-self: center;
   gap: .6rem;
 }
@@ -130,11 +166,52 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .board.won .cell:not(.win) { opacity: .35; }
 .cell.win { animation: hop .45s ease-out; }
 
-.score { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: .5rem;
+  margin: 0;
+}
+
 .score dt { color: var(--soft); font-size: 1rem; overflow-wrap: anywhere; }
 .score dd { margin: 0; font-size: 1.75rem; line-height: 1.2; }
 .score .x dd { color: var(--x); }
 .score .o dd { color: var(--o); }
+
+/* Each side shows its mark at its outer edge, as tall as the name and the score together,
+   so it takes no room from the board. Whoever picked themselves stands there in its
+   place, with the mark small at their feet. */
+.score .x, .score .o { position: relative; }
+.score .x { padding-left: 2.9rem; }
+.score .o { padding-right: 2.9rem; }
+
+.face {
+  position: absolute;
+  top: 0;
+  width: 2.6rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.x .face { left: 0; }
+.o .face { right: 0; }
+.face .jamma-avatar { width: 100%; height: 100%; }
+.face .mark { width: 1.6rem; height: 1.6rem; overflow: visible; }
+.mark path { fill: none; stroke-width: 15; stroke-linecap: round; }
+.x .mark path { stroke: var(--x); }
+.o .mark path { stroke: var(--o); }
+
+.face .jamma-avatar + .mark {
+  position: absolute;
+  right: -.45rem;
+  bottom: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: .25rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
 
 .again {
   padding: .9rem;
@@ -148,13 +225,64 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 .stop[hidden] { display: none; }
 
-.stop {
-  justify-self: center;
-  padding: .4rem 1.25rem;
+/* One small row, so the board keeps the room. Only the narrowest phone breaks it in two. */
+.foot { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.foot button, a.quiet {
+  flex: 1 1 auto;
+  padding: .5rem .6rem;
   border-radius: .8rem;
-  background: none;
+  background: var(--tile);
   color: var(--soft);
-  font-size: 1rem;
+  font-size: .95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.foot button:hover, a.quiet:hover { background: var(--tile-hover); }
+
+@media (max-width: 22.4rem) {
+  .board { --second-row: 2.9rem; }
+}
+a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+/* Settings open over the game, and the robot waits underneath. */
+.settings {
+  width: min(100% - 2rem, 24rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--tile);
+  color: var(--ink);
+  text-align: center;
+}
+
+.settings[open] { display: grid; gap: 1rem; }
+.settings::backdrop { background: rgb(13 16 31 / 0.6); }
+.settings h3 { margin: 0; font-size: 1.1rem; color: var(--soft); }
+
+.level { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.level legend { padding: 0 0 .5rem; color: var(--soft); }
+.level label { padding: .7rem .25rem; border-radius: 1rem; background: var(--tile-hover); cursor: pointer; }
+.level input { position: absolute; opacity: 0; }
+.level label:has(:checked) { background: var(--ink); color: var(--bg); }
+.level label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+.level:disabled label { opacity: .45; cursor: default; }
+.settings .set-for-all { color: var(--soft); font-size: 1rem; }
+.settings .grown-ups { color: var(--soft); font-size: 1rem; text-underline-offset: .2em; }
+
+.goal { font-size: 1rem; }
+.keys { margin: 0; display: grid; gap: .4rem; text-align: left; font-size: 1rem; }
+.keys div { display: grid; grid-template-columns: 8.5rem 1fr; gap: .75rem; }
+.keys dt { color: var(--soft); }
+.keys dd { margin: 0; }
+
+.settings .done {
+  padding: .9rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 1.25rem;
 }
 
 /* A phone on its side: the board beside everything else. */
@@ -177,7 +305,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   body { padding: .75rem; }
   main { gap: .6rem; }
   h1 { font-size: 1.75rem; }
-  .board { width: min(100%, max(10.5rem, 100dvh - 21.5rem)); }
+  .board { --rest: 21.7rem; }
 }
 
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } }

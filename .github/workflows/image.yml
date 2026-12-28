@@ -3,7 +3,6 @@ name: image
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
 
 jobs:
@@ -16,25 +15,48 @@ jobs:
           node-version: 24
       - run: npm test
 
-  publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+  # Merging to main is the release. When site/js/version.js names a version that has no
+  # tag yet, this publishes its image and then tags the commit it was built from. A merge
+  # that leaves the version alone publishes nothing.
+  release:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      # The game tells the arcade which version each game was played on.
-      - name: Check the game says it is the version being released
-        run: grep --fixed-strings "VERSION = '${{ github.ref_name }}'" site/js/version.js
+      # The game tells the arcade which version each game was played on, so the file the
+      # game reads is the one place the version is written.
+      - name: Read the version this is, and whether it is out already
+        id: version
+        run: |
+          version="$(sed -n "s/^export const VERSION = '\(v[0-9][0-9.]*\)';$/\1/p" site/js/version.js)"
+          [ -n "$version" ] || { echo "site/js/version.js names no version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh api "repos/${{ github.repository }}/git/ref/tags/$version" --silent 2> /dev/null; then
+            echo "$version is out already, so there is nothing to release"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/login-action@v4
+        if: steps.version.outputs.new == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - uses: docker/build-push-action@v7
+        if: steps.version.outputs.new == 'true'
         with:
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          tags: ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Tag the commit the image was built from
+        if: steps.version.outputs.new == 'true'
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            -f ref="refs/tags/${{ steps.version.outputs.version }}" -f sha="${{ github.sha }}" --silent

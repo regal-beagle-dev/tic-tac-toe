@@ -1,4 +1,12 @@
 {
   "title": "Tic-Tac-Toe",
-  "picture": "picture.svg"
+  "picture": "picture.svg",
+  "settings": [
+    {
+      "key": "robot",
+      "name": "How well the robot plays",
+      "choices": ["player's choice", "easy", "normal", "hard"],
+      "default": "player's choice"
+    }
+  ]
 }
