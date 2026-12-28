@@ -34,9 +34,6 @@ npm test
 
 ## Release it
 
-Set the version in `site/js/version.js`, merge, then push the same tag. GitHub Actions
-checks the two match and publishes `ghcr.io/regal-beagle-dev/tic-tac-toe:<tag>`.
-
-```sh
-git tag v1.1.0 && git push origin v1.1.0
-```
+Set the version in `site/js/version.js`. Merging to `main` is then the release: GitHub
+Actions publishes `ghcr.io/regal-beagle-dev/tic-tac-toe:<version>` and tags the commit it
+was built from. A merge that leaves the version alone publishes nothing.
