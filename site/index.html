@@ -16,10 +16,9 @@
     <section class="menu">
       <h2>Who is playing?</h2>
       <div class="players"></div>
-      <div class="nobody" hidden>
-        <p>No players yet. A grown-up can add them.</p>
-        <button type="button" class="just-play">Just play</button>
-      </div>
+      <p class="nobody" hidden>No players yet.</p>
+      <a class="quiet" href="/players">New player</a>
+      <button type="button" class="just-play" hidden>Just play</button>
     </section>
 
     <section class="start">
@@ -35,9 +34,21 @@
     <p class="status" role="status"></p>
     <div class="board" role="group" aria-label="Board"></div>
     <dl class="score">
-      <div class="x"><dt data-name="X">You</dt><dd data-score="X">0</dd></div>
+      <div class="x">
+        <dt>
+          <span class="face" aria-hidden="true"><svg class="mark" viewBox="0 0 100 100"><path d="M15 15 85 85"/><path d="M85 15 15 85"/></svg></span>
+          <span data-name="X">You</span>
+        </dt>
+        <dd data-score="X">0</dd>
+      </div>
       <div><dt>Ties</dt><dd data-score="tie">0</dd></div>
-      <div class="o"><dt data-name="O">Robot</dt><dd data-score="O">0</dd></div>
+      <div class="o">
+        <dt>
+          <span class="face" aria-hidden="true"><svg class="mark" viewBox="0 0 100 100"><path d="M50 10a40 40 0 1 1 0 80a40 40 0 1 1 0-80"/></svg></span>
+          <span data-name="O">Robot</span>
+        </dt>
+        <dd data-score="O">0</dd>
+      </div>
     </dl>
     <button type="button" class="again">Play again</button>
 

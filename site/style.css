@@ -69,9 +69,12 @@ main[data-screen="game"] > :is(.menu, .start),
 main:not([data-screen]) > :not(h1) { display: none; }
 main[data-screen="menu"] .stop { display: none; }
 
-.menu, .start, .players, .nobody { display: grid; gap: .75rem; }
-.nobody[hidden] { display: none; }
-.nobody p { color: var(--soft); }
+.menu, .start, .players { display: grid; gap: .75rem; }
+.players { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.players button { display: grid; justify-items: center; gap: .25rem; }
+/* The arcade draws each player. The game only says how big. */
+.players .jamma-avatar { width: 4.5rem; height: auto; }
+.nobody { color: var(--soft); }
 .who { color: var(--soft); min-height: 1.4em; }
 
 .menu button, .start button {
@@ -163,11 +166,52 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .board.won .cell:not(.win) { opacity: .35; }
 .cell.win { animation: hop .45s ease-out; }
 
-.score { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: .5rem;
+  margin: 0;
+}
+
 .score dt { color: var(--soft); font-size: 1rem; overflow-wrap: anywhere; }
 .score dd { margin: 0; font-size: 1.75rem; line-height: 1.2; }
 .score .x dd { color: var(--x); }
 .score .o dd { color: var(--o); }
+
+/* Each side shows its mark at its outer edge, as tall as the name and the score together,
+   so it takes no room from the board. Whoever picked themselves stands there in its
+   place, with the mark small at their feet. */
+.score .x, .score .o { position: relative; }
+.score .x { padding-left: 2.9rem; }
+.score .o { padding-right: 2.9rem; }
+
+.face {
+  position: absolute;
+  top: 0;
+  width: 2.6rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.x .face { left: 0; }
+.o .face { right: 0; }
+.face .jamma-avatar { width: 100%; height: 100%; }
+.face .mark { width: 1.6rem; height: 1.6rem; overflow: visible; }
+.mark path { fill: none; stroke-width: 15; stroke-linecap: round; }
+.x .mark path { stroke: var(--x); }
+.o .mark path { stroke: var(--o); }
+
+.face .jamma-avatar + .mark {
+  position: absolute;
+  right: -.45rem;
+  bottom: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: .25rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
 
 .again {
   padding: .9rem;
