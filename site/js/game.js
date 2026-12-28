@@ -30,9 +30,11 @@ export class Game {
 
   // `tell` hears what the arcade is told: a board `began` with its first move, the game
   // `moved` on to a new state worth saving, and a board `ended` with an outcome.
-  constructor(root, tell = {}) {
+  // `robotLevel` says how well the robot plays, asked afresh before each of its moves.
+  constructor(root, tell = {}, robotLevel = () => 'normal') {
     this.root = root;
     this.tell = tell;
+    this.robotLevel = robotLevel;
     this.grid = root.querySelector('.board');
     this.status = root.querySelector('.status');
     this.again = root.querySelector('.again');
@@ -89,6 +91,11 @@ export class Game {
     clearTimeout(this.#timer);
   }
 
+  // Lets the robot move again, if it was waiting to.
+  carryOn() {
+    this.#letRobotMove();
+  }
+
   // Says whose game this is, so the score shows their name where a kid sitting down can
   // see it. On a shared computer that is how they know to press Stop first.
   seat(nickname) {
@@ -106,8 +113,12 @@ export class Game {
   }
 
   #letRobotMove() {
+    clearTimeout(this.#timer);
     if (this.#board.isOver || !this.#robotIsNext) return;
-    this.#timer = setTimeout(() => this.#play(this.#robot.choose(this.#board)), ROBOT_PAUSE);
+    this.#timer = setTimeout(
+      () => this.#play(this.#robot.choose(this.#board, this.robotLevel())),
+      ROBOT_PAUSE,
+    );
   }
 
   get #robotIsNext() {
@@ -136,8 +147,8 @@ export class Game {
   #steer(event) {
     const step = STEPS[event.key.toLowerCase()];
     if (!step || event.metaKey || event.ctrlKey || event.altKey) return;
-    // Not while a menu is showing in place of the board.
-    if (this.grid.offsetParent === null) return;
+    // Not while a menu is showing in place of the board, or a box is open over it.
+    if (this.grid.offsetParent === null || document.querySelector('dialog[open]')) return;
     event.preventDefault();
     const from = this.cells.indexOf(document.activeElement);
     if (from < 0) return this.cells[4].focus();

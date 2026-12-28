@@ -40,7 +40,29 @@
       <div class="o"><dt data-name="O">Robot</dt><dd data-score="O">0</dd></div>
     </dl>
     <button type="button" class="again">Play again</button>
-    <button type="button" class="stop" hidden>Stop</button>
+
+    <div class="foot">
+      <button type="button" class="gear">Settings</button>
+      <button type="button" class="stop" hidden>Stop</button>
+    </div>
   </main>
+
+  <dialog class="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+
+    <fieldset class="level">
+      <legend>The robot plays</legend>
+    </fieldset>
+
+    <h3>How to play</h3>
+    <p class="goal">Get three in a row before the other side does.</p>
+    <dl class="keys">
+      <div><dt>Click or tap</dt><dd>Take a square</dd></div>
+      <div><dt>Arrows, W A S D</dt><dd>Move around the board</dd></div>
+      <div><dt>Enter or Space</dt><dd>Take that square</dd></div>
+    </dl>
+
+    <button type="button" class="done">Done</button>
+  </dialog>
 </body>
 </html>

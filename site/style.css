@@ -32,12 +32,13 @@ h1 { margin: 0; font-size: 2.25rem; line-height: 1.1; }
 h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 p { margin: 0; }
 
-/* One screen at a time: who is playing, then start or continue, then the board.
-   Outside the arcade there is no menu and no Stop: only the board. */
-main[data-screen="menu"] > :not(h1, .menu),
-main[data-screen="start"] > :not(h1, .start),
+/* One screen at a time: who is playing, then start or continue, then the board. Settings
+   are under every one of them. Outside the arcade there is no menu and no Stop. */
+main[data-screen="menu"] > :not(h1, .menu, .foot),
+main[data-screen="start"] > :not(h1, .start, .foot),
 main[data-screen="game"] > :is(.menu, .start),
 main:not([data-screen]) > :not(h1) { display: none; }
+main[data-screen="menu"] .stop { display: none; }
 
 .menu, .start, .players, .nobody { display: grid; gap: .75rem; }
 .nobody[hidden] { display: none; }
@@ -95,7 +96,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
   aspect-ratio: 1;
-  width: min(100%, max(10.5rem, 100dvh - 25.5rem));
+  width: min(100%, max(10.5rem, 100dvh - 25.7rem));
   justify-self: center;
   gap: .6rem;
 }
@@ -148,13 +149,53 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 .stop[hidden] { display: none; }
 
-.stop {
-  justify-self: center;
-  padding: .4rem 1.25rem;
+/* Small, so the board keeps the room. */
+.foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem; }
+
+.foot button {
+  padding: .5rem 1rem;
   border-radius: .8rem;
-  background: none;
+  background: var(--tile);
   color: var(--soft);
   font-size: 1rem;
+}
+
+.foot button:hover { background: var(--tile-hover); }
+
+/* Settings open over the game, and the robot waits underneath. */
+.settings {
+  width: min(100% - 2rem, 24rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--tile);
+  color: var(--ink);
+  text-align: center;
+}
+
+.settings[open] { display: grid; gap: 1rem; }
+.settings::backdrop { background: rgb(13 16 31 / 0.6); }
+.settings h3 { margin: 0; font-size: 1.1rem; color: var(--soft); }
+
+.level { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.level legend { padding: 0 0 .5rem; color: var(--soft); }
+.level label { padding: .7rem .25rem; border-radius: 1rem; background: var(--tile-hover); cursor: pointer; }
+.level input { position: absolute; opacity: 0; }
+.level label:has(:checked) { background: var(--ink); color: var(--bg); }
+.level label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+.goal { font-size: 1rem; }
+.keys { margin: 0; display: grid; gap: .4rem; text-align: left; font-size: 1rem; }
+.keys div { display: grid; grid-template-columns: 8.5rem 1fr; gap: .75rem; }
+.keys dt { color: var(--soft); }
+.keys dd { margin: 0; }
+
+.settings .done {
+  padding: .9rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 1.25rem;
 }
 
 /* A phone on its side: the board beside everything else. */
@@ -177,7 +218,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   body { padding: .75rem; }
   main { gap: .6rem; }
   h1 { font-size: 1.75rem; }
-  .board { width: min(100%, max(10.5rem, 100dvh - 21.5rem)); }
+  .board { width: min(100%, max(10.5rem, 100dvh - 21.7rem)); }
 }
 
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } }
