@@ -33,7 +33,7 @@ tells every game to:
   no key press, click or tap.
 - **It says what a grown-up can adjust**, in `arcade.json`: how well the robot plays,
   "player's choice" until someone picks easy, normal or hard. Where a grown-up has picked,
-  that is the level for everyone and Settings say so. It asks `jamma.settings()` as each
+  for everyone or for that player, that is the level and Settings say so. It asks `jamma.settings()` as each
   board begins and never waits for the answer. Settings link to
   `/grown-ups#tic-tac-toe`, the arcade's page for it.
 - **It is light or dark with the rest of the arcade.** `jamma` puts the choice made on the

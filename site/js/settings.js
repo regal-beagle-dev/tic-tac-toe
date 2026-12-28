@@ -1,5 +1,5 @@
 // How well the robot plays: what a player has set on this device, and what a grown-up has
-// set for everyone.
+// set in the arcade, for everyone or for that player.
 //
 // A player's choice is kept in the browser, not in the arcade: it belongs to the computer
 // a kid is sitting at, and the youngest and the oldest may share one. A grown-up's is one
@@ -38,7 +38,7 @@ export function keepLevel(chosen, kept = globalThis.localStorage) {
 export const SETTING = 'robot';
 export const UP_TO_THE_PLAYER = "player's choice";
 
-/** The level a grown-up chose for everyone, or nothing if they left it to the player. */
+/** The level a grown-up chose, or nothing if they left it to the player. */
 export const chosenByGrownUp = (grownUps) =>
   known(grownUps?.[SETTING]) ? grownUps[SETTING] : undefined;
 

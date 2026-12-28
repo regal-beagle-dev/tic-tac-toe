@@ -113,7 +113,7 @@ find('.gear').addEventListener('click', () => {
   const chosen = chosenByGrownUp(grownUps);
   const note = settings.querySelector('.set-for-all');
   note.hidden = !chosen;
-  note.textContent = chosen ? `A grown-up chose ${LEVEL_NAMES[chosen]} for everyone.` : '';
+  note.textContent = chosen ? `A grown-up chose ${LEVEL_NAMES[chosen]}.` : '';
   settings.querySelector('.level').disabled = Boolean(chosen);
   settings.showModal();
 });
