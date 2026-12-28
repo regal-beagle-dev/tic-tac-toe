@@ -1,7 +1,7 @@
 import { Game } from './game.js';
 import { readSave } from './progress.js';
 import { LEVELS } from './robot.js';
-import { keepLevel, level, LEVEL_NAMES } from './settings.js';
+import { chosenByGrownUp, keepLevel, level, LEVEL_NAMES, levelFor } from './settings.js';
 import { VERSION } from './version.js';
 
 // The arcade's script. Outside the arcade it isn't there, and the game plays on without it:
@@ -14,12 +14,23 @@ const show = (screen) => {
   main.dataset.screen = screen;
 };
 
+// What a grown-up has set for this game in the arcade: how well the robot plays. It is
+// asked for again as each board begins, and never waited for: the robot's next move goes
+// by the newest that is known.
+let grownUps = {};
+function askTheGrownUps() {
+  jamma?.settings?.().then((set) => {
+    grownUps = set ?? {};
+  });
+}
+
 // One board is one run: it starts with the first move, and ends when the board does.
 let run;
 const game = new Game(
   main,
   {
     began: () => {
+      askTheGrownUps();
       run = jamma?.start({ version: VERSION });
     },
     moved: (state) => jamma?.save(state),
@@ -28,7 +39,7 @@ const game = new Game(
       run = undefined;
     },
   },
-  () => level(),
+  () => levelFor(grownUps),
 );
 
 // The main menu: who is playing?
@@ -98,6 +109,12 @@ settings.querySelector('.level').append(
 );
 find('.gear').addEventListener('click', () => {
   game.pause();
+  // A kid who picks Easy and sees no change should know why.
+  const chosen = chosenByGrownUp(grownUps);
+  const note = settings.querySelector('.set-for-all');
+  note.hidden = !chosen;
+  note.textContent = chosen ? `A grown-up chose ${LEVEL_NAMES[chosen]} for everyone.` : '';
+  settings.querySelector('.level').disabled = Boolean(chosen);
   settings.showModal();
 });
 settings.querySelector('.done').addEventListener('click', () => settings.close());
@@ -106,6 +123,8 @@ settings.addEventListener('close', () => {
 });
 
 if (jamma) {
+  askTheGrownUps();
+  settings.querySelector('.grown-ups').hidden = false;
   find('.new').addEventListener('click', () => {
     game.choose('robot');
     show('game');

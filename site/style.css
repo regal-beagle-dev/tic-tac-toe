@@ -267,6 +267,9 @@ a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .level input { position: absolute; opacity: 0; }
 .level label:has(:checked) { background: var(--ink); color: var(--bg); }
 .level label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+.level:disabled label { opacity: .45; cursor: default; }
+.settings .set-for-all { color: var(--soft); font-size: 1rem; }
+.settings .grown-ups { color: var(--soft); font-size: 1rem; text-underline-offset: .2em; }
 
 .goal { font-size: 1rem; }
 .keys { margin: 0; display: grid; gap: .4rem; text-align: left; font-size: 1rem; }
