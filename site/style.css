@@ -1,4 +1,31 @@
+/* Light or dark with the rest of the arcade, the way its contract says: light by default,
+   dark by the device's setting unless the shelf's switch says light, and dark when it says
+   dark. */
 :root {
+  --bg: #eef1f8;
+  --tile: #ffffff;
+  --tile-hover: #dfe5f4;
+  --ink: #1d2136;
+  --soft: #58628a;
+  --x: #c2410c;
+  --o: #08755f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    --bg: #10131f;
+    --tile: #1a2035;
+    --tile-hover: #232b47;
+    --ink: #f2f4fb;
+    --soft: #9aa3c0;
+    --x: #ff7a59;
+    --o: #4fd1b5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-look="dark"] {
   --bg: #10131f;
   --tile: #1a2035;
   --tile-hover: #232b47;
@@ -6,6 +33,7 @@
   --soft: #9aa3c0;
   --x: #ff7a59;
   --o: #4fd1b5;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
