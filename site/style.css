@@ -61,7 +61,8 @@ h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 p { margin: 0; }
 
 /* One screen at a time: who is playing, then start or continue, then the board. Settings
-   are under every one of them. Outside the arcade there is no menu and no Stop. */
+   and the way back to the arcade are under every one of them. Outside the arcade there is
+   no menu and no Stop. */
 main[data-screen="menu"] > :not(h1, .menu, .foot),
 main[data-screen="start"] > :not(h1, .start, .foot),
 main[data-screen="game"] > :is(.menu, .start),
@@ -119,12 +120,15 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 /* The board is a square cut into nine. Its cells take their size from it, never from the
    mark drawn in them: left to size itself, a cell grows with its mark in Safari.
    It is as wide as the screen allows, and no taller than leaves room for every other row,
-   so nothing has to be scrolled to. */
+   so nothing has to be scrolled to. `--rest` is the height of those rows, and
+   `--second-row` is one more where the row under the board has broken in two. */
 .board {
+  --rest: 25.7rem;
+  --second-row: 0rem;
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
   aspect-ratio: 1;
-  width: min(100%, max(10.5rem, 100dvh - 25.7rem));
+  width: min(100%, max(10.5rem, 100dvh - var(--rest) - var(--second-row)));
   justify-self: center;
   gap: .6rem;
 }
@@ -177,18 +181,26 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 .stop[hidden] { display: none; }
 
-/* Small, so the board keeps the room. */
-.foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem; }
+/* One small row, so the board keeps the room. Only the narrowest phone breaks it in two. */
+.foot { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.foot button {
-  padding: .5rem 1rem;
+.foot button, a.quiet {
+  flex: 1 1 auto;
+  padding: .5rem .6rem;
   border-radius: .8rem;
   background: var(--tile);
   color: var(--soft);
-  font-size: 1rem;
+  font-size: .95rem;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.foot button:hover { background: var(--tile-hover); }
+.foot button:hover, a.quiet:hover { background: var(--tile-hover); }
+
+@media (max-width: 22.4rem) {
+  .board { --second-row: 2.9rem; }
+}
+a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
 /* Settings open over the game, and the robot waits underneath. */
 .settings {
@@ -246,7 +258,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   body { padding: .75rem; }
   main { gap: .6rem; }
   h1 { font-size: 1.75rem; }
-  .board { width: min(100%, max(10.5rem, 100dvh - 21.7rem)); }
+  .board { --rest: 21.7rem; }
 }
 
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } }
